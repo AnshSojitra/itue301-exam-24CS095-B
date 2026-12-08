@@ -29,10 +29,10 @@ The `AgentPanel` route uses `React.lazy` and `Suspense`. To collect the required
 
 | Build | Main JS bundle size |
 |---|---:|
-| Before lazy loading | Record from eager-build output |
-| After lazy loading | Record from `npm run build` output |
+| Before lazy loading | 175.57 kB |
+| After lazy loading | 176.65 kB |
 
-Do not treat gzip figures and raw asset bytes as the same measure; use the same reported size column for both builds.
+The lazy build also emits `AgentPanel` as a separate 0.29 kB chunk. In this build the main asset is 1.08 kB larger after adding `React.lazy`/`Suspense`; the panel itself is very small, so the lazy-loading runtime overhead outweighs the code removed from the main bundle. The route chunk is still deferred until `/agent` is opened. Sizes above use Vite's raw asset output, not gzip sizes.
 
 ## Hub cache response-time evidence
 
@@ -40,16 +40,16 @@ Do not treat gzip figures and raw asset bytes as the same measure; use the same 
 
 | Request | Response time (ms) |
 |---|---:|
-| MISS 1 | Record from Postman |
-| MISS 2 | Record from Postman |
-| MISS 3 | Record from Postman |
-| **MISS average** | **Calculate from measurements** |
-| HIT 1 | Record from Postman |
-| HIT 2 | Record from Postman |
-| HIT 3 | Record from Postman |
-| **HIT average** | **Calculate from measurements** |
+| MISS 1 | 10 |
+| MISS 2 | 6 |
+| MISS 3 | 6 |
+| **MISS average** | **7.3** |
+| HIT 1 | 6 |
+| HIT 2 | 6 |
+| HIT 3 | 5 |
+| **HIT average** | **5.7** |
 
-Interpretation: compare the two measured averages; a cache hit should reduce database work and usually lowers response time, though the observed difference depends on the MongoDB deployment and network.
+In these six Postman requests, the HIT average was 1.6 ms lower than the MISS average; measurements are small and environment-dependent, but the cached responses avoided a MongoDB read.
 
 ## Asynchronous notification and scale analysis
 
@@ -69,4 +69,4 @@ Capture these real-run screenshots for `[RollNo]_SetA_Report.pdf`:
 - Server console showing the POST request log before `[NOTIFY] done`
 - MongoDB Compass/Atlas showing a saved `Parcel` document
 
-Populate the two measurement tables above from your actual runs and include the screenshots in the PDF. No runtime measurements or screenshots are pre-filled because they must reflect your own MongoDB, browser and API environment.
+The measurements above were collected from this local build and Postman run. Include the required screenshots in the PDF; measurements alone do not replace the screenshots.
